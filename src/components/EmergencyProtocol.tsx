@@ -33,7 +33,7 @@ import type { UserConfig } from "@/hooks/useUserConfig";
 //      espaciado y manda resumen a la terapeuta con las dudas que vio aquí).
 // V1 (Configuracion_Clinica, Reyes legacy): se conserva tal cual.
 
-const WEBHOOK_V1 = "https://reservalia.app.n8n.cloud/webhook/eb22d1c8-1805-47d1-b83e-490375e0f7db";
+const WEBHOOK_V1 = (import.meta.env.VITE_N8N_WEBHOOK_EMERGENCIA_V1 as string | undefined)?.trim() || "";
 const WEBHOOK_V2 = (import.meta.env.VITE_N8N_WEBHOOK_EMERGENCIA_V2 as string | undefined)?.trim() || "";
 const WEBHOOK_V2_PREVIEW =
   (import.meta.env.VITE_N8N_WEBHOOK_EMERGENCIA_V2_PREVIEW as string | undefined)?.trim() ||
@@ -380,6 +380,7 @@ const EmergencyProtocol = ({ config }: Props) => {
       }
 
       // V1 (legacy Reyes)
+      if (!WEBHOOK_V1) throw new Error("Falta VITE_N8N_WEBHOOK_EMERGENCIA_V1");
       const res = await fetch(WEBHOOK_V1, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
