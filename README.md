@@ -1,73 +1,65 @@
-# Welcome to your Lovable project
+# Emi · Control Center
 
-## Project info
+Panel web de Emi, el asistente de WhatsApp para consultorios de psicología. Desde aquí cada terapeuta:
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- revisa su agenda y registra asistencias y pagos,
+- da de alta su consultorio con el onboarding (identidad, servicios, reglas de agenda, calendarios),
+- configura al asistente y sus políticas de cita en **Ajustes**,
+- activa el protocolo de emergencia o retoma conversaciones pendientes.
 
-## How can I edit this code?
+Es una SPA (PWA instalable) que lee y escribe en Supabase y dispara workflows de n8n por webhook para las acciones que mandan mensajes.
 
-There are several ways of editing your application.
+## Stack
 
-**Use Lovable**
+Vite · React 18 · TypeScript · Tailwind CSS · shadcn/ui · TanStack Query · Supabase JS · Vitest. Se despliega en Vercel.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Cómo correrlo
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requiere Node.js 18+ y npm (el repo usa `package-lock.json`; es lo que usa Vercel también).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+cp .env.example .env   # y llena los valores
+npm run dev            # http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+Otros scripts:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Script | Qué hace |
+| --- | --- |
+| `npm run build` | Build de producción en `dist/` |
+| `npm run preview` | Sirve el build localmente |
+| `npm run lint` | ESLint |
+| `npm test` | Pruebas con Vitest |
 
-**Use GitHub Codespaces**
+## Variables de entorno
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Todas son de Vite (`VITE_*`), así que terminan en el bundle del navegador: no pongas aquí secretos de servidor. En Vercel se configuran en *Project Settings → Environment Variables*. `.env.example` tiene la lista con ejemplos.
 
-## What technologies are used for this project?
+| Variable | Uso |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL del proyecto de Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Llave pública (anon) de Supabase |
+| `VITE_CALENDAR_SERVICE_EMAIL` | Cuenta de Google que escribe en los calendarios; se muestra en el onboarding |
+| `VITE_N8N_WEBHOOK_COBRANZA_V2` | Asistencias (stack V2): recordatorio de adeudo |
+| `VITE_N8N_WEBHOOK_ASISTENCIAS` | Asistencias (stack V1): respaldo a Bitácora |
+| `VITE_N8N_WEBHOOK_ASISTENCIA` | Asistencias (stack V1): evento de asistencia |
+| `VITE_N8N_WEBHOOK_COBRANZA` | Asistencias (stack V1): cobranza con pago confirmado |
+| `VITE_N8N_WEBHOOK_RETOMAR` | Botón "Retomar conversaciones" |
+| `VITE_N8N_WEBHOOK_EMERGENCIA_V2` | Protocolo de emergencia V2 (cancela citas y avisa a pacientes) |
+| `VITE_N8N_WEBHOOK_EMERGENCIA_V2_PREVIEW` | Opcional. Vista previa del protocolo V2; si falta, se deriva de la anterior cambiando `/emergencia-v2` por `/emergencia-v2-preview` |
+| `VITE_N8N_WEBHOOK_EMERGENCIA_V1` | Protocolo de emergencia V1 (stack legacy) |
 
-This project is built with:
+Las URLs de n8n solo deben venir de estas variables, nunca escritas en el código. Si una variable de webhook falta, la acción correspondiente se omite o muestra un error, según el caso.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Estructura
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```
+src/
+  pages/            pantallas (Agenda, Asistencias, Pagos, Ajustes, Onboarding…)
+  components/       componentes de la app; ui/ son los de shadcn
+  integrations/     cliente y tipos de Supabase
+  lib/, hooks/      lógica compartida
+supabase/           config y migraciones
+public/             manifest, service worker e íconos de la PWA
+```
